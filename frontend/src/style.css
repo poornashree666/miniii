@@ -1,0 +1,21 @@
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f2f6fb;font-size:18px}
+*{box-sizing:border-box}body{margin:0}.app{max-width:980px;margin:0 auto;padding:28px 20px 40px}
+.top{display:flex;gap:18px;align-items:center;background:#173e70;color:white;padding:24px;border-radius:18px}
+.brandIcon{font-size:42px;background:#ffffff20;border-radius:15px;padding:12px}h1{font-size:clamp(25px,4vw,34px);margin:0 0 8px}.top p{margin:0;color:#e2ecfa}
+.languageRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 4px}
+select,input{font:inherit;border:2px solid #b8c7da;border-radius:10px;padding:12px;background:white;min-height:48px}
+select{min-width:170px}.status{margin-left:auto;font-size:15px;padding:7px 11px;border-radius:20px}.online{background:#d9f8e6;color:#12653a}.offline{background:#ffebdf;color:#9b431b}
+.notice{background:#fff5d9;border:1px solid #f1d58a;padding:16px;border-radius:12px;line-height:1.55;margin-bottom:18px}.notice span{display:inline-block;margin-top:5px;font-weight:bold}
+.card{background:white;border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 5px 22px #243b5310}h2{font-size:23px;margin:0 0 14px}.hint{color:#52647b;margin:0 0 14px}
+button{font:inherit;font-weight:bold;border:0;border-radius:11px;padding:14px 18px;min-height:52px;cursor:pointer}
+button:focus,input:focus,select:focus{outline:3px solid #80b7ff;outline-offset:2px}
+.voiceButton{background:#e5efff;color:#124b8d;width:100%;font-size:21px;border:2px solid #a9c9f5}
+.divider{display:flex;align-items:center;gap:12px;color:#8391a5;margin:22px 0}.divider:before,.divider:after{content:"";height:1px;background:#dbe3ed;flex:1}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formGrid label{display:flex;flex-direction:column;gap:8px;font-weight:bold}.formGrid input{width:100%;font-weight:normal}
+.primary{background:#1763b1;color:white;width:100%;margin-top:18px}.reviewBox{background:#eef6ff;border:1px solid #b9d8fb;padding:18px;border-radius:12px;margin-top:18px}.reviewBox h3{margin:0 0 12px}.reviewBox p{margin:8px 0}.simulated{font-weight:bold;color:#9b4b12}
+.confirm{background:#16834d;color:white;margin:8px 8px 0 0}.cancel{background:#e7ebf1;color:#243348;margin-top:8px}
+.message{background:#edf8f0;border-left:5px solid #26965b;padding:14px;margin-top:16px;border-radius:7px;line-height:1.5;overflow-wrap:anywhere}
+.historyHead{display:flex;justify-content:space-between;align-items:center;gap:12px}.refresh{background:#e9f0f8;color:#24496f;min-height:42px;padding:9px 14px}
+.tableWrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e4eaf1;white-space:nowrap}th{background:#f6f8fb}.tag{background:#fff0d9;color:#8a4b00;border-radius:14px;padding:4px 9px;font-size:13px;font-weight:bold}
+footer{text-align:center;color:#75849a;font-size:14px;padding:12px}
+@media(max-width:650px){.app{padding:14px 12px 28px}.top{padding:18px}.formGrid{grid-template-columns:1fr}.status{margin-left:0}.card{padding:18px}.historyHead{align-items:flex-start;flex-direction:column}}
