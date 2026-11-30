@@ -2,15 +2,27 @@ import React, { useEffect, useRef, useState } from 'react'
 
 const API = 'http://localhost:8080/api'
 
+// Change to true when you want login and registration back.
+const LOGIN_ENABLED = false
+
 const words = {
   'en-IN': {
     title: 'Voice-First UPI Guide',
     subtitle: 'Simple spoken guidance for safer digital-payment learning',
     language: 'Language',
+    login: 'Login',
+    register: 'Create Account',
+    username: 'Username',
+    email: 'Email Address',
+    password: 'Password',
+    noAccount: "Don't have an account?",
+    haveAccount: 'Already have an account?',
+    logout: 'Logout',
+    loginHint: 'Login to continue to your dashboard.',
+    registerHint: 'Create an account to use the application.',
     recipient: 'Recipient name',
     amount: 'Amount (₹)',
     listen: '🎙 Start speaking',
-    listening: 'Listening…',
     stop: 'Stop listening',
     review: 'Review payment',
     confirm: 'Confirm demo transaction',
@@ -18,29 +30,26 @@ const words = {
     history: 'Recent demo history',
     noHistory: 'No demo transactions yet.',
     note: 'Practice mode only — no real money will be transferred.',
-    how: 'Try saying: “Pay 250 to Ramesh”',
+    how: 'Try saying: "Pay 250 to Ramesh"',
     safety: 'Safety reminder',
-    safetyText: 'Never speak or enter your UPI PIN, OTP, password, or banking credentials here.',
+    safetyText: 'Never enter your UPI PIN, OTP or banking credentials here.',
     reviewText: (name, amount) =>
       `Please check. Recipient: ${name}. Amount: ${amount} rupees. This is only a demo.`,
     success: 'Demo transaction saved. No money was transferred.',
-    missing: 'Please enter a recipient name and a valid amount greater than zero.',
+    missing: 'Enter a recipient name and a valid amount greater than zero.',
     micUnavailable: 'Speech recognition is not available in this browser.',
-    unclear: 'I could not understand that. Please try again.',
-    recipientLabel: 'Paying to',
-    amountLabel: 'Amount',
-    demo: 'SIMULATED',
-    connection: 'Backend connection',
     connected: 'Connected',
     disconnected: 'Not connected',
-    testVoice: 'Hello! Welcome to Voice First UPI Guide.',
+    connection: 'Backend connection',
     listeningMessage: 'Listening. Please speak now.',
-    microphoneDenied: 'Microphone permission denied. Please allow microphone access.',
-    networkError: 'Speech recognition network error. Check your internet connection.',
+    microphoneDenied: 'Microphone permission denied. Please allow access.',
+    networkError: 'Speech recognition network error. Check your internet.',
     noSpeech: 'No speech detected. Please try again.',
     or: 'OR',
     date: 'Date',
     status: 'Status',
+    recipientLabel: 'Paying to',
+    amountLabel: 'Amount',
     step1: 'Speak or enter details',
     step2: 'Check before confirming',
     simulated: 'SIMULATED — no real payment',
@@ -51,10 +60,19 @@ const words = {
     title: 'ಹಿರಿಯರಿಗಾಗಿ ಧ್ವನಿ ಆಧಾರಿತ UPI ಮಾರ್ಗದರ್ಶಿ',
     subtitle: 'ಡಿಜಿಟಲ್ ಪಾವತಿಗಳನ್ನು ಕಲಿಯಲು ಸರಳ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ',
     language: 'ಭಾಷೆ',
+    login: 'ಲಾಗಿನ್',
+    register: 'ಖಾತೆ ರಚಿಸಿ',
+    username: 'ಬಳಕೆದಾರ ಹೆಸರು',
+    email: 'ಇಮೇಲ್ ವಿಳಾಸ',
+    password: 'ಪಾಸ್‌ವರ್ಡ್',
+    noAccount: 'ಖಾತೆ ಇಲ್ಲವೇ?',
+    haveAccount: 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?',
+    logout: 'ಲಾಗ್ ಔಟ್',
+    loginHint: 'ಮುಂದುವರಿಯಲು ಲಾಗಿನ್ ಮಾಡಿ.',
+    registerHint: 'ಅಪ್ಲಿಕೇಶನ್ ಬಳಸಲು ಖಾತೆ ರಚಿಸಿ.',
     recipient: 'ಸ್ವೀಕರಿಸುವವರ ಹೆಸರು',
     amount: 'ಮೊತ್ತ (₹)',
     listen: '🎙 ಮಾತನಾಡಲು ಪ್ರಾರಂಭಿಸಿ',
-    listening: 'ಕೇಳಲಾಗುತ್ತಿದೆ…',
     stop: 'ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ',
     review: 'ಪಾವತಿ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ',
     confirm: 'ಡೆಮೊ ವ್ಯವಹಾರವನ್ನು ದೃಢೀಕರಿಸಿ',
@@ -62,33 +80,30 @@ const words = {
     history: 'ಇತ್ತೀಚಿನ ಡೆಮೊ ಇತಿಹಾಸ',
     noHistory: 'ಇನ್ನೂ ಯಾವುದೇ ಡೆಮೊ ವ್ಯವಹಾರಗಳಿಲ್ಲ.',
     note: 'ಅಭ್ಯಾಸ ಮಾತ್ರ — ನಿಜವಾದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ.',
-    how: 'ಹೀಗೆ ಹೇಳಿ: “250 ರೂಪಾಯಿ ರಮೇಶ್ ಅವರಿಗೆ ಪಾವತಿಸಿ”',
+    how: 'ಹೀಗೆ ಹೇಳಿ: "250 ರೂಪಾಯಿ ರಮೇಶ್ ಅವರಿಗೆ ಪಾವತಿಸಿ"',
     safety: 'ಸುರಕ್ಷತಾ ಸೂಚನೆ',
-    safetyText: 'ನಿಮ್ಮ UPI PIN, OTP, ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ಎಂದಿಗೂ ನಮೂದಿಸಬೇಡಿ.',
+    safetyText: 'ನಿಮ್ಮ UPI PIN, OTP ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಇಲ್ಲಿ ನಮೂದಿಸಬೇಡಿ.',
     reviewText: (name, amount) =>
       `ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ಸ್ವೀಕರಿಸುವವರು ${name}. ಮೊತ್ತ ${amount} ರೂಪಾಯಿ. ಇದು ಡೆಮೊ ಮಾತ್ರ.`,
     success: 'ಡೆಮೊ ವ್ಯವಹಾರವನ್ನು ಉಳಿಸಲಾಗಿದೆ. ಯಾವುದೇ ಹಣ ವರ್ಗಾವಣೆಯಾಗಿಲ್ಲ.',
     missing: 'ದಯವಿಟ್ಟು ಸ್ವೀಕರಿಸುವವರ ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ.',
     micUnavailable: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆ ಲಭ್ಯವಿಲ್ಲ.',
-    unclear: 'ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-    recipientLabel: 'ಸ್ವೀಕರಿಸುವವರು',
-    amountLabel: 'ಮೊತ್ತ',
-    demo: 'ಡೆಮೊ',
-    connection: 'ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕ',
     connected: 'ಸಂಪರ್ಕಗೊಂಡಿದೆ',
     disconnected: 'ಸಂಪರ್ಕವಿಲ್ಲ',
-    testVoice: 'ನಮಸ್ಕಾರ! ವಾಯ್ಸ್ ಫಸ್ಟ್ UPI ಮಾರ್ಗದರ್ಶಿಗೆ ಸ್ವಾಗತ.',
+    connection: 'ಬ್ಯಾಕೆಂಡ್ ಸಂಪರ್ಕ',
     listeningMessage: 'ಕೇಳಲಾಗುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಮಾತನಾಡಿ.',
-    microphoneDenied: 'ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಅನುಮತಿ ನೀಡಿ.',
-    networkError: 'ಧ್ವನಿ ಗುರುತಿಸುವಿಕೆಯಲ್ಲಿ ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಇದೆ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.',
-    noSpeech: 'ಯಾವುದೇ ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    microphoneDenied: 'ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.',
+    networkError: 'ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಇದೆ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.',
+    noSpeech: 'ಯಾವುದೇ ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
     or: 'ಅಥವಾ',
     date: 'ದಿನಾಂಕ',
     status: 'ಸ್ಥಿತಿ',
+    recipientLabel: 'ಸ್ವೀಕರಿಸುವವರು',
+    amountLabel: 'ಮೊತ್ತ',
     step1: 'ಮಾತನಾಡಿ ಅಥವಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ',
     step2: 'ದೃಢೀಕರಿಸುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ',
     simulated: 'ಡೆಮೊ — ನಿಜವಾದ ಪಾವತಿ ಇಲ್ಲ',
-    footer: 'ವಾಯ್ಸ್ ಫಸ್ಟ್ UPI ಮಾರ್ಗದರ್ಶಿ · ಮಿನಿ ಪ್ರಾಜೆಕ್ಟ್ · ನಿಜವಾದ UPI ವ್ಯವಹಾರಗಳಿಲ್ಲ'
+    footer: 'ವಾಯ್ಸ್ ಫಸ್ಟ್ UPI ಮಾರ್ಗದರ್ಶಿ · ಮಿನಿ ಪ್ರಾಜೆಕ್ಟ್'
   }
 }
 
@@ -96,6 +111,23 @@ export default function App() {
   const [lang, setLang] = useState('en-IN')
   const t = words[lang]
 
+  // Login state (preserved for later)
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('voiceUpiUser') || 'null')
+    } catch {
+      return null
+    }
+  })
+
+  const [authMode, setAuthMode] = useState('login')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+
+  // Dashboard state
   const [recipient, setRecipient] = useState('')
   const [amount, setAmount] = useState('')
   const [pending, setPending] = useState(false)
@@ -106,7 +138,85 @@ export default function App() {
 
   const recognition = useRef(null)
 
-  // Text to speech
+  // LOGIN AND REGISTRATION (preserved for later)
+  async function submitAuth(event) {
+    event.preventDefault()
+    setAuthBusy(true)
+    setAuthMessage('')
+
+    try {
+      const endpoint =
+        authMode === 'login' ? '/auth/login' : '/auth/register'
+
+      const payload =
+        authMode === 'login'
+          ? { username: username.trim(), password }
+          : {
+              username: username.trim(),
+              email: email.trim(),
+              password
+            }
+
+      const response = await fetch(`${API}${endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || 'Authentication failed'
+        )
+      }
+
+      if (authMode === 'register') {
+        setAuthMessage('Registration successful. Please login.')
+        setAuthMode('login')
+        setPassword('')
+      } else {
+        const loggedInUser = {
+          userId: data.userId,
+          username: data.username,
+          email: data.email
+        }
+
+        sessionStorage.setItem(
+          'voiceUpiUser',
+          JSON.stringify(loggedInUser)
+        )
+
+        setUser(loggedInUser)
+        setPassword('')
+      }
+    } catch (error) {
+      setAuthMessage(error.message)
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  // LOGOUT (preserved for later)
+  function logout() {
+    recognition.current?.stop()
+    window.speechSynthesis?.cancel()
+
+    sessionStorage.removeItem('voiceUpiUser')
+
+    setUser(null)
+    setRecipient('')
+    setAmount('')
+    setPending(false)
+    setHistory([])
+    setMessage('')
+    setConnected(false)
+    setPassword('')
+  }
+
+  // TEXT TO SPEECH
   function speak(text) {
     if (!('speechSynthesis' in window)) {
       setMessage(t.micUnavailable)
@@ -116,7 +226,6 @@ export default function App() {
     window.speechSynthesis.cancel()
 
     const utterance = new SpeechSynthesisUtterance(text)
-
     utterance.lang = lang
     utterance.rate = 0.85
     utterance.volume = 1
@@ -136,7 +245,7 @@ export default function App() {
     window.speechSynthesis.speak(utterance)
   }
 
-  // Load transaction history
+  // LOAD TRANSACTION HISTORY
   async function loadHistory() {
     try {
       const response = await fetch(`${API}/transactions`)
@@ -151,20 +260,23 @@ export default function App() {
       setConnected(true)
     } catch (error) {
       setConnected(false)
-      console.error('Backend connection error:', error)
+      console.error(error)
     }
   }
 
+  // Load history directly when login is disabled
   useEffect(() => {
-    loadHistory()
+    if (!LOGIN_ENABLED || user) {
+      loadHistory()
+    }
 
     return () => {
       window.speechSynthesis?.cancel()
       recognition.current?.stop()
     }
-  }, [])
+  }, [user])
 
-  // Process English and Kannada commands
+  // PROCESS ENGLISH AND KANNADA VOICE COMMANDS
   function parseCommand(text) {
     const normalizedText = text.trim()
 
@@ -183,10 +295,6 @@ export default function App() {
           .trim()
       }
     } else {
-      // Kannada: examples:
-      // 250 ರೂಪಾಯಿ ರಮೇಶ್ ಅವರಿಗೆ ಪಾವತಿಸಿ
-      // 250 ರಮೇಶ್ ಅವರಿಗೆ
-
       const match = normalizedText.match(
         /(\d+(?:\.\d{1,2})?)\s*(?:ರೂಪಾಯಿ)?\s*(.+)/i
       )
@@ -213,18 +321,14 @@ export default function App() {
 
       setMessage(resultMessage)
       speak(resultMessage)
-      return
+    } else {
+      setMessage(
+        `I heard: ${normalizedText}. Please try again.`
+      )
     }
-
-    // Show the actual recognised words for troubleshooting
-    setMessage(
-      lang === 'kn-IN'
-        ? `ನೀವು ಹೇಳಿದ್ದು: ${normalizedText}. ದಯವಿಟ್ಟು ಮೊತ್ತ ಮತ್ತು ಹೆಸರನ್ನು ಪರಿಶೀಲಿಸಿ.`
-        : `I heard: ${normalizedText}. Please try again.`
-    )
   }
 
-  // Start voice recognition
+  // START VOICE RECOGNITION
   function startListening() {
     const SpeechRecognition =
       window.SpeechRecognition ||
@@ -238,10 +342,9 @@ export default function App() {
     window.speechSynthesis.cancel()
 
     const r = new SpeechRecognition()
-
     recognition.current = r
 
-    r.lang = lang === 'kn-IN' ? 'kn-IN' : 'en-IN'
+    r.lang = lang
     r.continuous = false
     r.interimResults = false
     r.maxAlternatives = 1
@@ -251,10 +354,14 @@ export default function App() {
       setMessage(t.listeningMessage)
     }
 
-    r.onresult = (event) => {
+    r.onresult = event => {
       let transcript = ''
 
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      for (
+        let i = event.resultIndex;
+        i < event.results.length;
+        i++
+      ) {
         transcript += event.results[i][0].transcript
       }
 
@@ -263,11 +370,13 @@ export default function App() {
       }
     }
 
-    r.onerror = (event) => {
+    r.onerror = event => {
       setListening(false)
 
-      if (event.error === 'not-allowed' ||
-          event.error === 'service-not-allowed') {
+      if (
+        event.error === 'not-allowed' ||
+        event.error === 'service-not-allowed'
+      ) {
         setMessage(t.microphoneDenied)
       } else if (event.error === 'network') {
         setMessage(t.networkError)
@@ -276,8 +385,6 @@ export default function App() {
       } else {
         setMessage('Microphone error: ' + event.error)
       }
-
-      console.error('Speech recognition error:', event.error)
     }
 
     r.onend = () => {
@@ -288,11 +395,11 @@ export default function App() {
       r.start()
     } catch (error) {
       setListening(false)
-      setMessage('Could not start microphone: ' + error.message)
+      setMessage(error.message)
     }
   }
 
-  // Review details
+  // REVIEW PAYMENT DETAILS
   function review() {
     const name = recipient.trim()
     const value = Number(amount)
@@ -317,27 +424,30 @@ export default function App() {
     speak(reviewMessage)
   }
 
-  // Save demo transaction
+  // SAVE DEMO TRANSACTION
   async function confirmDemo() {
     if (!pending) return
 
     try {
-      const response = await fetch(`${API}/transactions/demo`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          recipient: recipient.trim(),
-          amount: Number(amount),
-          language: lang
-        })
-      })
+      const response = await fetch(
+        `${API}/transactions/demo`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            recipient: recipient.trim(),
+            amount: Number(amount),
+            language: lang
+          })
+        }
+      )
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}))
         throw new Error(
-          data.message || 'Could not save the demo transaction.'
+          data.message || 'Could not save transaction'
         )
       }
 
@@ -354,27 +464,206 @@ export default function App() {
     }
   }
 
+  // LOGIN PAGE — AVAILABLE WHEN LOGIN_ENABLED IS TRUE
+  if (LOGIN_ENABLED && !user) {
+    return (
+      <main className="app">
+
+        <header className="top">
+          <div className="brandIcon">🔊</div>
+
+          <div>
+            <h1>{t.title}</h1>
+            <p>{t.subtitle}</p>
+          </div>
+        </header>
+
+        <section className="languageRow">
+          <label htmlFor="authLanguage">
+            {t.language}
+          </label>
+
+          <select
+            id="authLanguage"
+            value={lang}
+            onChange={event => {
+              setLang(event.target.value)
+              setAuthMessage('')
+            }}
+          >
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ</option>
+          </select>
+        </section>
+
+        <section className="card">
+
+          <h2>
+            {authMode === 'login' ? t.login : t.register}
+          </h2>
+
+          <p className="hint">
+            {authMode === 'login'
+              ? t.loginHint
+              : t.registerHint}
+          </p>
+
+          <form onSubmit={submitAuth}>
+
+            <label>
+              {t.username}
+
+              <input
+                type="text"
+                value={username}
+                onChange={event =>
+                  setUsername(event.target.value)
+                }
+                minLength="3"
+                maxLength="50"
+                autoComplete="username"
+                placeholder="Enter username"
+                required
+              />
+            </label>
+
+            {authMode === 'register' && (
+              <label>
+                {t.email}
+
+                <input
+                  type="email"
+                  value={email}
+                  onChange={event =>
+                    setEmail(event.target.value)
+                  }
+                  autoComplete="email"
+                  placeholder="Enter email"
+                  required
+                />
+              </label>
+            )}
+
+            <label>
+              {t.password}
+
+              <input
+                type="password"
+                value={password}
+                onChange={event =>
+                  setPassword(event.target.value)
+                }
+                minLength="8"
+                maxLength="72"
+                autoComplete={
+                  authMode === 'login'
+                    ? 'current-password'
+                    : 'new-password'
+                }
+                placeholder="Enter password"
+                required
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="primary"
+              disabled={authBusy}
+            >
+              {authBusy
+                ? 'Please wait...'
+                : authMode === 'login'
+                  ? t.login
+                  : t.register}
+            </button>
+
+          </form>
+
+          {authMessage && (
+            <div className="message" role="status">
+              {authMessage}
+            </div>
+          )}
+
+          <p>
+            {authMode === 'login'
+              ? t.noAccount
+              : t.haveAccount}
+
+            {' '}
+
+            <button
+              type="button"
+              className="refresh"
+              onClick={() => {
+                setAuthMode(
+                  authMode === 'login'
+                    ? 'register'
+                    : 'login'
+                )
+
+                setAuthMessage('')
+                setPassword('')
+              }}
+            >
+              {authMode === 'login'
+                ? t.register
+                : t.login}
+            </button>
+          </p>
+
+        </section>
+
+        <section className="notice">
+          <strong>{t.safety}:</strong> {t.safetyText}
+          <br />
+          {t.note}
+        </section>
+
+        <footer>{t.footer}</footer>
+
+      </main>
+    )
+  }
+
+  // ORIGINAL DASHBOARD
   return (
     <main className="app">
 
       <header className="top">
-        <div className="brandIcon" aria-hidden="true">
-          🔊
-        </div>
+
+        <div className="brandIcon">🔊</div>
 
         <div>
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
         </div>
+
+        {LOGIN_ENABLED && user && (
+          <div>
+            <span>Welcome, {user.username}</span>
+
+            <button
+              className="refresh"
+              onClick={logout}
+            >
+              {t.logout}
+            </button>
+          </div>
+        )}
+
       </header>
 
       <section className="languageRow">
-        <label htmlFor="language">{t.language}</label>
+
+        <label htmlFor="language">
+          {t.language}
+        </label>
 
         <select
           id="language"
           value={lang}
-          onChange={(event) => {
+          onChange={event => {
             recognition.current?.stop()
             window.speechSynthesis.cancel()
             setListening(false)
@@ -388,14 +677,16 @@ export default function App() {
         </select>
 
         <span className={`status ${connected ? 'online' : 'offline'}`}>
-          {t.connection}: {connected ? t.connected : t.disconnected}
+          {t.connection}:{' '}
+          {connected ? t.connected : t.disconnected}
         </span>
+
       </section>
 
       <section className="notice">
-        <strong>ⓘ {t.safety}:</strong> {t.safetyText}
+        <strong>{t.safety}:</strong> {t.safetyText}
         <br />
-        <span>{t.note}</span>
+        {t.note}
       </section>
 
       <section className="card">
@@ -418,9 +709,10 @@ export default function App() {
         </button>
 
         <button
-          type="button"
           className="refresh"
-          onClick={() => speak(t.testVoice)}
+          onClick={() =>
+            speak('Hello! Welcome to Voice First UPI Guide.')
+          }
         >
           🔊 Test voice output
         </button>
@@ -436,7 +728,7 @@ export default function App() {
 
             <input
               value={recipient}
-              onChange={(event) => {
+              onChange={event => {
                 setRecipient(event.target.value)
                 setPending(false)
               }}
@@ -453,7 +745,7 @@ export default function App() {
               max="100000"
               step="0.01"
               value={amount}
-              onChange={(event) => {
+              onChange={event => {
                 setAmount(event.target.value)
                 setPending(false)
               }}
@@ -463,7 +755,10 @@ export default function App() {
 
         </div>
 
-        <button className="primary" onClick={review}>
+        <button
+          className="primary"
+          onClick={review}
+        >
           {t.review}
         </button>
 
@@ -477,14 +772,18 @@ export default function App() {
             </p>
 
             <p>
-              <b>{t.amountLabel}:</b> ₹{Number(amount).toFixed(2)}
+              <b>{t.amountLabel}:</b> ₹
+              {Number(amount).toFixed(2)}
             </p>
 
             <p className="simulated">
               {t.simulated}
             </p>
 
-            <button className="confirm" onClick={confirmDemo}>
+            <button
+              className="confirm"
+              onClick={confirmDemo}
+            >
               {t.confirm}
             </button>
 
@@ -509,11 +808,16 @@ export default function App() {
       <section className="card history">
 
         <div className="historyHead">
+
           <h2>3. {t.history}</h2>
 
-          <button className="refresh" onClick={loadHistory}>
+          <button
+            className="refresh"
+            onClick={loadHistory}
+          >
             ↻ Refresh
           </button>
+
         </div>
 
         {history.length === 0 ? (
@@ -521,6 +825,7 @@ export default function App() {
         ) : (
 
           <div className="tableWrap">
+
             <table>
 
               <thead>
@@ -534,13 +839,17 @@ export default function App() {
               </thead>
 
               <tbody>
-                {history.map((item) => (
+                {history.map(item => (
                   <tr key={item.id}>
                     <td>{item.id}</td>
                     <td>{item.recipient}</td>
-                    <td>₹{Number(item.amount).toFixed(2)}</td>
                     <td>
-                      <span className="tag">{t.demo}</span>
+                      ₹{Number(item.amount).toFixed(2)}
+                    </td>
+                    <td>
+                      <span className="tag">
+                        SIMULATED
+                      </span>
                     </td>
                     <td>
                       {new Date(item.createdAt).toLocaleString()}
@@ -550,14 +859,13 @@ export default function App() {
               </tbody>
 
             </table>
+
           </div>
         )}
 
       </section>
 
-      <footer>
-        {t.footer}
-      </footer>
+      <footer>{t.footer}</footer>
 
     </main>
   )
